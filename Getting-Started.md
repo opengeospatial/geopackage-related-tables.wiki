@@ -3,13 +3,13 @@ The "GeoPackage Extension for Related Tables" allows a GeoPackage to contain add
 As an example, this can be used to establish a many-to-many relationship between features (e.g., points, lines, or areas) and multimedia files. 
 By definition, the "left" side of the relationship is the "base" data and the "right" side of the relationship is the "related" data.
 
-#### [`gpkg_extensions`](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html#gpkg_extensions)
+#### [`gpkg_extensions`](http://www.geopackage.org/guidance/getting-started.html#gpkg_extensions)
 To use this extension, add the following rows to this table.
 
 | *table_name* | *column_name* | *extension_name* | *definition* | *scope* |
 | ------------ | ------------- | ---------------- | ------------ | ------- |
-|`gpkgext_relations`|null|`related_tables`|https://github.com/opengeospatial/geopackage-related-tables/wiki/Getting-Started|`read-write` |
-|_name of actual [User Defined Mapping Table](#user-defined-mapping-table)_|null|`related_tables`|https://github.com/opengeospatial/geopackage-related-tables/wiki/Getting-Started|`read-write` |
+|`gpkgext_relations`|null|`related_tables`|https://github.com/opengeospatial/geopackage-related-tables | `read-write` |
+|_name of actual [User Defined Mapping Table](#user-defined-mapping-table)_|null|`related_tables`|https://github.com/opengeospatial/geopackage-related-tables|`read-write` |
 
 > NOTE: If this extension is adopted by OGC, it will gain the "gpkg_" prefix and get a different definition permalink.
 
