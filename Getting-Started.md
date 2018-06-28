@@ -1,93 +1,64 @@
-_Go [back](../getting-started.md)_
-
-### [Tiled Gridded Coverage Data](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html)
-The "GeoPackage Extension for Tiled Gridded Coverage Data” extension (previously titled Elevation Extension) defines how to encode and store tiled regular gridded data, such as a digital elevation model, in a GeoPackage. The tiles contain values, such as elevation, temperature or pressure, and are stored in one of two encodings:
-* The PNG encoding uses PNG files to store 16-bit integer values and a scale and offset may be applied to fine-tune the coverage range.
-* The TIFF encoding uses TIFF files to support 32-bit floating point data. To simplify development, this encoding constrains many of the TIFF options to the minimal set needed to meet the floating-point requirement.
+### Getting Started
+The "GeoPackage Extension for Related Tables" allows a GeoPackage to contain additional data that is related to geospatial (e.g., features) or attributes data.
+As an example, this can be used to establish a many-to-many relationship between features (e.g., points, lines, or areas) and multimedia files. 
+By definition, the "left" side of the relationship is the "base" data and the "right" side of the relationship is the "related" data.
 
 #### [`gpkg_extensions`](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html#gpkg_extensions)
 To use this extension, add the following rows to this table.
 
 | *table_name* | *column_name* | *extension_name* | *definition* | *scope* |
 | ------------ | ------------- | ---------------- | ------------ | ------- |
-| `gpkg_2d_gridded_coverage_ancillary`   | NULL  | `gpkg_2d_gridded_coverage`   | http://docs.opengeospatial.org/is/17-066r1/17-066r1.html | _read-write_  |
-| `gpkg_2d_gridded_tile_ancillary`   | NULL  | `gpkg_2d_gridded_coverage`   | http://docs.opengeospatial.org/is/17-066r1/17-066r1.html | _read-write_  |
-| _tile pyramid user data table name_   | `tile_data`  | `gpkg_2d_gridded_coverage`   | http://docs.opengeospatial.org/is/17-066r1/17-066r1.html | _read-write_  |
+|`gpkgext_relations`|null|`related_tables`|https://github.com/opengeospatial/geopackage-related-tables/wiki/Getting-Started|`read-write` |
+|_name of actual [User Defined Mapping Table](#user-defined-mapping-table)_|null|`related_tables`|https://github.com/opengeospatial/geopackage-related-tables/wiki/Getting-Started|`read-write` |
 
-#### [`gpkg_contents`](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html#gpkg_contents)
-Like any other content type, add a row for each coverage, using a `data_type` of "2d-gridded-coverage".
+> NOTE: If this extension is adopted by OGC, it will gain the "gpkg_" prefix and get a different definition permalink.
 
-#### [`gpkg_spatial_ref_sys`](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html#gpkg_spatial_ref_sys)
-Like any other content type, the SRS for your contents must be registered in this table. Much like GeoPackage provides a default SRS (EPSG::4326) for normal use, when this extension is in use, EPSG::4979 (WGS-84 with height above ellipsoid) is provided as a default. However, any valid SRS may be used.
 
-#### [`gpkg_2d_gridded_coverage_ancillary`](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html#coverage-ancillary)
-Add a row to this table for each coverage.
+#### `gpkgext_relations`
+This table describes extended relationships.
+It requires the following columns:
 
-| Column        | Value           |
+| Column        | Description           |
 | ------------- |-------------|
 | `id`  | primary key |
-| `tile_matrix_set_name` | _tile pyramid user data table name_ |
-| `datatype` | "integer" or "float" |
-| `scale`* | Scale as a multiple relative to the unit of measure (Default 1) |
-| `offset`* | The offset to the 0 value (Default 0) |
-| `precision` | The smallest value that has meaning for this dataset |
-| `data_null` | The value that indicates NULL |
-| `grid_cell_encoding` | "grid-value-is-center" (default), "grid-value-is-area", or "grid-value-is-corner" |
-| `uom` | Units of Measure for values in the grid coverage (see [UCUM](http://unitsofmeasure.org/ucum.html)) |
-| `field_name` | Type of Gridded coverage data (default is "Height") |
-| `quantity_definition` | Description of the values contained in the gridded overage (default is "Height") |
+| `base_table_name` | Name of the table containing the base data (e.g., features) to relate |
+| `base_primary_column` | Name of the primary key column in `base_table_name` |
+| `related_table_name` | Name of the table containing the related content |
+| `related_primary_column` | Name of the primary key column in `related_table_name` |
+| `relation_name` | Name ([profile](#using-profiles)) of the relationship |
+| `mapping_table_name` | Name of a [user-defined mapping table](#user-defined-mapping-table) |
 
-\* Only used for "integer" datatype
+Add a row to this table for each relationship.
 
-#### [`gpkg_2d_gridded_tile_ancillary`](http://docs.opengeospatial.org/is/17-066r1/17-066r1.html#_tile_ancillary)
-Add a row to this table for each tile for each coverage.
+> Hint: To further define the semantics for a relationship, consider using the [Schema Extension](http://www.geopackage.org/guidance/extensions/schema.md) on the `mapping_table_name` column.
 
-| Column        | Value           |
+#### User-defined Mapping Table
+A user-defined mapping table describes the many-to-many relationships between base data and related data.
+A user-defined mapping table requires at least the following columns:
+
+| Column        | Description           |
 | ------------- |-------------|
-| `id`  | primary key |
-| `tpudt_name` | _tile pyramid user data table name_ |
-| `tpudt_id` | Foreign key to `id` in _tile pyramid user data table_ |
-| `scale`* | Scale as a multiple relative to the unit of measure (Default 1) |
-| `offset`* | The offset to the 0 valuet (Default 0) |
-| `min`** | Minimum value of this tile |
-| `max`** | Maximum value of this tile |
-| `mean`** | The arithmetic mean of values in this tile |
-| `std_dev`** | The standard deviation of values in this tile |
+| `base_id`  | The primary key value of the base data table |
+| `related_id` | The primary key value of the related data table |
 
-\* Only used for "integer" datatype
+Add a row to this table for each related pair.
 
-\*\* These values are natural, not scaled or offset
+#### Using Profiles
+This extension offers a number of profiles. Each profile adds some specialized rules to make relationships more meaningful.
 
-#### Using Scale and Offset
-Integer values may be scaled and offset in order to make more efficient use of 16-bit integer space available in PNG files. The scale and offset may be applied to the entire coverage and/or the individual tile. The scale and offset do not apply to the `data_null` value.
+##### Media
+When the `relation_name` of a relationship is "media", the related table must be an [attributes](http://www.geopackage.org/guidance/getting-started.html#attributes) table with at least the following columns:
 
-Actual cell values are be calculated by:
-1. multiplying the stored value by the gpkg_2d_gridded_tile_ancillary_table.scale value and then adding the gpkg_2d_gridded_tile_ancillary_table.offset,
-2. multiplying that value by the gpkg_2d_gridded_coverage_ancillary.scale value and then adding the gpkg_2d_gridded_coverage_ancillary.offset.
+| Column        | Description           |
+| ------------- |-------------|
+| _any_ | Primary Key |
+| `data` | BLOB containing multimedia content |
+| `content_type` | MIME type of data |
 
-In pseudo-code, this conversion would look like:
+> Hint: If you want to avoid data duplication, add a column to the user-defined mapping table containing a hash of the data. That way you can check to see whether a piece of media already exists in the table before adding it.
 
-```
-elevationInUnitOfMeasure = (SomeGrid_RegularCoverage.tile_data→pngpixels[i] *
-   gpkg_2d_gridded_tile_ancillary.scale + gpkg_2d_gridded_tile_ancillary.offset) *
-   gpkg_2d_gridded_coverage_ancillary.scale + gpkg_2d_gridded_coverage_ancillary.offset;
-```
+##### Simple Attibutes
+When the `relation_name` of a relationship is "simple_attributes", the related table must be an [attributes](http://www.geopackage.org/guidance/getting-started.html#attributes) table and that table must have TEXT, INTEGER, or REAL columns (no BLOB or NULL).
 
-#### PNG Encoding
-Encode integer data using the PNG format. Pixel values are 16-bit unsigned integer (single channel - "greyscale").
-
-#### TIFF Encoding
-Encode floating point data using the TIFF format.
-Tiles are encoded as a single-band image using one 32-bit floating point component per pixel.
-Each TIFF encoded tile is a baseline TIFF as defined in the Part 1 of the TIFF standard. 
-
-This implies a number of constraints which are listed below:
-* Only one band per TIFF tile, i.e., for any pixel in the TIFF tile, there SHALL be only one component
-* All pixels in the tile SHALL be set with a valid component value
-* Other TIFF tags are derived from the other constraints in this extension
-* No multi-image/tiling extensions
-
-The only allowed encoding extensions are:
-* IEEE floating point
-* LZW compression
-
+##### Related Features
+When the `relation_name` of a relationship is "features", the related table must be a [features](http://www.geopackage.org/guidance/getting-started.html#features) table.
